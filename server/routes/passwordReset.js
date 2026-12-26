@@ -41,7 +41,7 @@ router.post('/forgot-password', async (req, res) => {
 
         const user = await User.findOne({ email }).collation({ locale: 'en', strength: 2 });
         if (user) {
-            sendOTPEmail(user.email, otp, 'password_reset'); // logs its own errors
+            await sendOTPEmail(user.email, otp, 'password_reset'); // wait, or Vercel may stop before it sends
         }
 
         // Same reply either way, so nobody can find out who has an account
