@@ -23,6 +23,14 @@ app.use('/api/auth', passwordResetRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/events', eventRoutes);
 
+// Serve the built React website (used after deployment)
+const clientDist = path.join(__dirname, '../client/dist');
+app.use(express.static(clientDist));
+app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
+    res.sendFile(path.join(clientDist, 'index.html'), (err) => err && next());
+});
+
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
