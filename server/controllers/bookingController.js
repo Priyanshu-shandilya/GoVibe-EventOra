@@ -1,9 +1,10 @@
+const crypto = require('crypto');
 const Booking = require('../models/Booking');
 const Event = require('../models/Event');
 const OTP = require('../models/OTP');
 const { sendBookingEmail, sendOTPEmail } = require('../utils/email');
 
-const generateOTP = () => Math.floor(100000 + Math.random() * 900000).toString();
+const generateOTP = () => crypto.randomInt(100000, 1000000).toString();
 
 exports.sendBookingOTP = async (req, res) => {
     try {
@@ -13,6 +14,7 @@ exports.sendBookingOTP = async (req, res) => {
         await sendOTPEmail(req.user.email, otp, 'event_booking');
         res.json({ message: 'OTP sent successfully' });
     } catch (error) {
+        console.error('SEND OTP ERROR:', error.message);
         res.status(500).json({ message: 'Error sending OTP', error: error.message });
     }
 };
@@ -75,7 +77,8 @@ exports.confirmBooking = async (req, res) => {
         await event.save();
 
         // Send email on admin confirmation
-        await sendBookingEmail(booking.userId.email, booking.userId.name, booking.eventId.title);
+        await sendBookingEmail(booking.userId.email, booking.userId.name, booking.eventId.title)
+            .catch(() => {}); // already logged in email.js
 
         res.json({ message: 'Booking confirmed successfully', booking });
     } catch (error) {
